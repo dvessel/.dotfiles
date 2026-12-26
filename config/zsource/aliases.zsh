@@ -1,13 +1,9 @@
 #!/usr/bin/env zsh
 
-# Three dots appended to a command will pipe to a pager.
-if (( $+commands[bat] ))
-then alias -g -- ...='2>&1 | bat'
-else alias -g -- ...='2>&1 | less'
-fi
-alias -g -- ..c='2>&1 | pbcopy'
-alias -g -- ..f='2>&1 | fzf --header ${PRECMD} --multi'
-alias -g -- ..g='2>&1 | grep'
+alias -g --  //='2>&1 | bat'
+alias -g -- //c='2>&1 | pbcopy'
+alias -g -- //f='2>&1 | fzf --header ${PRECMD} --multi'
+alias -g -- //g='2>&1 | grep'
 
 if (( $+commands[eza] ))
 then
