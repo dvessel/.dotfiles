@@ -1,31 +1,65 @@
 # changesFrom from 'bundle-default-arm64':
+# Download with resuming and segmented downloading
+brew "aria2"
+# Cross-platform make
+brew "cmake"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
 # macOS CLI for managing custom icons for files and folders
 brew "fileicon"
-# Lightweight and flexible command-line JSON processor
-brew "jq"
+# Metal-powered video upscaling
+brew "fx-upscale"
+# OpenGL and OpenGL ES reference compiler for shading languages
+brew "glslang"
+# Command-line tool for generating regular expressions
+brew "grex"
+# Client library for huggingface.co hub
+brew "hf"
+# Compiler for SIMD programming on the CPU
+brew "ispc"
+# Library for querying compressed XML metadata
+brew "libxmlb"
 # Curses-based tool for viewing and analyzing log files
 brew "lnav"
-# Create, run, and share large language models (LLMs)
-brew "ollama", restart_service: :changed
+# Apple Silicon Monitor Top written in Go Lang
+brew "mactop"
+# Multiple Arcade Machine Emulator
+brew "mame"
+# Implementation of the Vulkan graphics and compute API on top of Metal
+brew "molten-vk"
+# Graphics Library
+brew "mesa"
 # Performant, and portable jq wrapper to support formats other than JSON
 brew "oq"
 # 7-Zip (high compression file archiver) implementation
 brew "p7zip"
-# Swiss-army knife of markup format conversion
-brew "pandoc"
-# PNG image optimizing utility
-brew "pngquant"
-# Status/progress bar for rsync
-brew "rsyncy"
-# Privacy important, fast, recursive dns resolver server with dnssec support
-brew "sdns"
+# AI agent toolkit
+brew "pi-coding-agent"
+# Tools for Multiple Arcade Machine Emulator
+brew "rom-tools"
 # Assigns custom icons to webloc files
 brew "setweblocthumb"
 # Autoformat shell script source code
 brew "shfmt"
-# Official tldr client written in Rust
-brew "tlrc"
+# Terminal UI for WireGuard and OpenVPN with live telemetry and leak guarding
+brew "vortix"
+# Layer providing Vulkan features when native support is unavailable
+brew "vulkan-extensionlayer"
 # Filesystem watcher, works anywhere, simple, efficient and friendly
 brew "watcher"
+# Feature-rich command-line audio/video downloader
+brew "yt-dlp"
+# Window peeking utility app
+cask "dockdoor"
+# Lilex patched with Nerd Fonts developer icons
+cask "ghostty"
+# Neovim Client
+cask "neovide-app"
+# Thumbnails, static previews, cover art and metadata for video files
+cask "quicklook-video"
+# Quicklook extension for source files
+cask "syntax-highlight"
+# Virtual machines UI using QEMU
+cask "utm"
 # Binary releases of VS Code without MS branding/telemetry/licensing
 cask "vscodium"
