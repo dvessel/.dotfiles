@@ -1,7 +1,6 @@
 # Dot files not to track.
-config/homebrew/trust.json.lock
-config/lnav
 config/homebrew
+config/lnav
 config/mactop
 config/swiftpm
 config/vortix
