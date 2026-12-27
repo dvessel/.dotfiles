@@ -52,8 +52,3 @@ alias decimal2hex='printf "0x0%x\n"'
 
 # Clear zsh related caches.
 alias zcc='rm -rf $XDG_CACHE_HOME/zsh && echo zsh\ caches\ cleared.'
-
-# Install brew and all dependent plugins.
-if [[ -z $commands[brew] ]]
-then alias initial-setup='~/.local/zscripts/setup.zsh'
-fi

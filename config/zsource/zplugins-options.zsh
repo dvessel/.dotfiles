@@ -23,4 +23,3 @@ function zsh-vi-mode-options {
   zvm_bindkey vicmd '?'  history-incremental-pattern-search-forward
   zvm_bindkey viins '^O' history-incremental-pattern-search-backward
 }
-
