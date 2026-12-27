@@ -1,24 +1,39 @@
 #!/usr/bin/env zsh
 #function nxupdate-build {
-  local __dir=$PWD
-  if cd ~/Projects/gaming/nxnative
+  local build_path=${1:A}
+  shift
+  if [[ ! -d $build_path ]]
   then
-    source .venv/bin/activate
-  else
+    echo "Directory containing a .nsp or .nup required" >&2
+    return 1
+  fi
+  local __dir=$PWD
+  if ! cd ~/Projects/gaming/nxnative
+  then
+    return 1
+  elif ! source .venv/bin/activate
+  then
+    cd $__dir
     return 1
   fi
   if ! git pull
   then
+    cd $__dir
     return 1
   fi
-  local options=( --platform mac-app $@ )
-  if [[ -f ${1:h}/icon.png ]]
+  local options=( --platform mac-app $build_path )
+  if [[ -f $build_path/icon.png ]]
   then
-    options+=( --fallback-icon ${1:h}/icon.png )
+    options+=( --fallback-icon $build_path/icon.png )
   fi
-  if python scripts/build_ipa_from_nsp.py $options
+  if [[ -f $build_path/keys/prod.keys ]]
   then
-    local app=( ${1:A:h}/*.app )
+    options+=( -k $build_path/keys/prod.keys )
+  fi
+
+  if python scripts/build_ipa_from_nsp.py $options $@
+  then
+    local app=( $build_path/*.app )
     if (( $#app == 1 ))
     then
       ln -sf $app ~/Games/Shortcuts/Other
