@@ -18,12 +18,12 @@ then
   alias tl='ll --time-style relative --sort modified --reverse'
 else
   alias  l='ls --color=auto'
-  alias  a='ls -A --color=auto'
-  alias ll='ls -l --color=auto'
-  alias la='ls -lA --color=auto'
+  alias  a='l -A'
+  alias ll='l -l'
+  alias la='l -lA'
 fi
-alias  a.='(){ a -d ${1:-$PWD}/.*(:t) }'
-alias la.='(){ la -d ${1:-$PWD}/.*(:t) }'
+alias  a.='(){  a -d ${1:-$PWD}/.* }'
+alias la.='(){ la -d ${1:-$PWD}/.* }'
 
 alias  d='pwd'
 alias dh='cd-history'
