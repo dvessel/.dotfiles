@@ -31,9 +31,7 @@
 
   # The list of segments shown on the left. Fill it with the most important segments.
   typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(
-    newline ####################################################################
     status                  # exit code of the last command
-    newline ####################################################################
     prompt_char
   )
 
@@ -42,21 +40,22 @@
   # automatically hidden when the input line reaches it. Right prompt above the
   # last prompt line gets hidden if it would overlap with left prompt.
   typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(
-    os_icon                 # os identifier
-    dir                     # current directory
-    vcs                     # git status
-    virtualenv              # python virtual environment (https://docs.python.org/3/library/venv.html)
-    context                 # user@hostname
+    newline ####################################################################
     vpn_ip                  # virtual private network indicator
+    os_icon                 # os identifier
+    context                 # user@hostname
+    dir                     # current directory
+    virtualenv              # python virtual environment (https://docs.python.org/3/library/venv.html)
+    vcs                     # git status
     # load                  # CPU load
     # disk_usage            # disk usage
     # ram                   # free RAM
     # swap                  # used swap
     per_directory_history   # Oh My Zsh per-directory-history local/global indicator
-    background_jobs         # presence of background jobs
     cpu_arch                # CPU architecture
     newline ####################################################################
     command_execution_time  # duration of the last command
+    background_jobs         # presence of background jobs
     # ip                    # ip address and bandwidth usage for a specified network interface
     # public_ip             # public IP address
     # proxy                 # system-wide http/https/ftp proxy
@@ -496,7 +495,7 @@
 
   ###################[ command_execution_time: duration of the last command ]###################
   # Show duration of the last command if takes at least this many seconds.
-  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_THRESHOLD=1
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_THRESHOLD=3
   # Show this many fractional digits. Zero means round to seconds.
   typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_PRECISION=3
   # Execution time color.
