@@ -31,7 +31,10 @@ function loadConfig() {
   const num = (value, fallback) =>
     typeof value === "number" && Number.isFinite(value) ? value : fallback
 
-  const tapWindow = num(cfg.tapWindow, TAP_WINDOW_DEFAULT)
+  // A negative tapWindow would never match, so clamp it to 0 (disabled)
+  // rather than silently accepting a nonsensical value. A negative
+  // doubleTapWindow is intentional: it takes the instant path.
+  const tapWindow = Math.max(0, num(cfg.tapWindow, TAP_WINDOW_DEFAULT))
   const doubleTapWindow = num(cfg.doubleTapWindow, DOUBLE_TAP_WINDOW_DEFAULT)
 
   const doubleTapWindowIgnoreIds = new Set(
@@ -54,11 +57,16 @@ function focusedBundleID() {
 }
 
 obj.init = function () {
-  if (this._initialized) return
+  // Idempotent while watchers are live; after stop() (which clears
+  // _initialized and nulls the watchers) this recreates them, so a
+  // config reload via hs.spoons.load() works.
+  if (this._initialized && this.controlTap && this.keyDownEventTap) return
+  if (this.controlTap) { hs.eventtap.removeWatcher(this.controlTap); this.controlTap = null }
+  if (this.keyDownEventTap) { hs.eventtap.removeWatcher(this.keyDownEventTap); this.keyDownEventTap = null }
   this._initialized = true
+  this._started = false
   this.lastFlags = []
   this.downTime = null
-  this.passthru = []
   this.chorded = false
   this.pendingEscape = null
   this.doubleTapTimer = null
@@ -81,10 +89,10 @@ obj.init = function () {
         this.secondTap = !!this.pendingEscape
         if (this.secondTap) {
           this.doubleTapTimer?.stop()
+          this.doubleTapTimer = null
           this.pendingEscape = null
         }
         this.downTime = hs.timer.secondsSinceEpoch()
-        this.passthru = flags.filter(m => MODS.has(m))
         this.chorded = false
       } else {
         if (this.secondTap) {
@@ -93,13 +101,18 @@ obj.init = function () {
           !this.chorded && this.downTime !== null &&
           hs.timer.secondsSinceEpoch() - this.downTime < this.tapWindow
         ) {
+          // Snapshot modifiers at release: `flags` here reflects what is
+          // still held when Ctrl goes up. Capturing at Ctrl-down would
+          // miss modifiers pressed after Ctrl and keep modifiers that
+          // were already released.
+          const mods = flags.filter(m => MODS.has(m))
           if (this.doubleTapWindowIgnoreIds.has(focusedBundleID()) ||
               !(this.doubleTapWindow > 0)) {
             // Instant: listed app, or no positive window configured
             // (0 or less). No timer, escape sent synchronously.
-            hs.eventtap.keyStroke(this.passthru, "escape")
+            hs.eventtap.keyStroke(mods, "escape")
           } else {
-            this.pendingEscape = this.passthru
+            this.pendingEscape = mods
             this.doubleTapTimer?.stop()
             this.doubleTapTimer = hs.timer.doAfter(this.doubleTapWindow, () => {
               this.doubleTapTimer = null
@@ -128,14 +141,26 @@ obj.init = function () {
       return hs.eventtap.emit
     }
   )
+  if (!this.controlTap || !this.keyDownEventTap) {
+    if (this.controlTap) { hs.eventtap.removeWatcher(this.controlTap); this.controlTap = null }
+    if (this.keyDownEventTap) { hs.eventtap.removeWatcher(this.keyDownEventTap); this.keyDownEventTap = null }
+    this._initialized = false
+    console.log("ControlEscape: failed to create event taps")
+    return
+  }
 }
 
 obj.start = function () {
+  if (!this.controlTap || !this.keyDownEventTap) this.init()
+  if (!this.controlTap || !this.keyDownEventTap || this._started) return
   this.controlTap.start()
   this.keyDownEventTap.start()
+  this._started = true
 }
 
 obj.stop = function () {
+  this._started = false
+  this._initialized = false
   if (this.controlTap) { hs.eventtap.removeWatcher(this.controlTap); this.controlTap = null }
   if (this.keyDownEventTap) { hs.eventtap.removeWatcher(this.keyDownEventTap); this.keyDownEventTap = null }
   this.doubleTapTimer?.stop()
@@ -145,7 +170,6 @@ obj.stop = function () {
   this.chorded = false
   this.downTime = null
   this.lastFlags = []
-  this.passthru = []
 }
 
 obj.shutdown = function () { this.stop() }

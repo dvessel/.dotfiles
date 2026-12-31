@@ -29,7 +29,15 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
   tap is harmless.
 - **Global escape delivery**: `hs.eventtap.keyStroke(mods, "escape")` with
   no app target. The escape event carries the held modifiers in its own
-  flags, so no synthetic modifier press is needed.
+  flags, so no synthetic modifier press is needed. `mods` are sampled
+  from the flags on the ctrl-*up* event — what is still held at release —
+  not at ctrl-down, so modifiers pressed after ctrl (⌃ then ⌘) and
+  modifiers released before ctrl are handled correctly.
+- **Reload lifecycle**: `init()` is idempotent while watchers are live;
+  `stop()`/`shutdown()` clear `_initialized` and null the watchers, so a
+  subsequent `hs.spoons.load()` (config reload) recreates them and
+  re-reads `config.json`. `start()` is guarded against missing or
+  already-started watchers.
 - **Tap-vs-hold**: decided by a timestamp comparison at ctrl-up
   (`tapWindow`, default 0.225 s) — no timer involved.
 - **Chord detection**: a watcher on keyDown and mouse-down events marks
@@ -39,8 +47,10 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
   second tap's escape too, so a double-tap sends nothing. Two separate taps
   (gap > window) each send an escape. If `doubleTapWindow` is ≤ 0, no timer
   is started and the escape is sent synchronously on ctrl-up.
-  The design was verified by simulation across 14 gesture cases
-  (single/double/triple taps, modified taps, chords, holds).
+  The design is covered by the committed `test.js` harness
+  (`/opt/homebrew/bin/node test.js`): single/double/triple taps,
+  modified taps in both press orders, chords, holds, ignore-list
+  apps, reload/`stop()`→`start()`, and config fallbacks.
 - **Config file**: `config.json` (next to `init.js`) is read once at init
   via `hs.fs.read` + `JSON.parse` and cached; edits require a config
   reload. Parse errors are logged to the console. The structure is shallow:
@@ -48,7 +58,8 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
     window, escape sent immediately). Each value is optional; missing,
     non-numeric, or non-finite entries fall back to the defaults
     independently. `doubleTapWindow` only takes effect when it is a
-    positive number.
+    positive number. A negative `tapWindow` is clamped to 0 (disabled);
+    a negative `doubleTapWindow` takes the instant path.
   - `doubleTapWindowIgnoreIds` — bundle IDs for which the double-tap
     window is ignored: a tap sends escape immediately on release, with no
     double-tap suppression. The window applies to every app on its own;
@@ -81,6 +92,8 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
 - `config.json` — config keys: `tapWindow`, `doubleTapWindow`,
   `doubleTapWindowIgnoreIds` (see above).
 - `spoon.json` — metadata.
+- `test.js` — Node regression harness mocking `hs`; run with
+  `/opt/homebrew/bin/node test.js` from this directory.
 
 ## Origin
 
