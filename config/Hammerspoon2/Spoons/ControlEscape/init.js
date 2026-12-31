@@ -67,6 +67,7 @@ obj.init = function () {
   this._started = false
   this.lastFlags = []
   this.downTime = null
+  this.passthru = []
   this.chorded = false
   this.pendingEscape = null
   this.doubleTapTimer = null
@@ -93,6 +94,11 @@ obj.init = function () {
           this.pendingEscape = null
         }
         this.downTime = hs.timer.secondsSinceEpoch()
+        // Snapshot modifiers at ctrl-down, as other keyboard shortcuts do:
+        // the combination is determined when ctrl is first pressed.
+        // Modifiers added after ctrl (or released before ctrl) do not
+        // change the captured set.
+        this.passthru = flags.filter(m => MODS.has(m))
         this.chorded = false
       } else {
         if (this.secondTap) {
@@ -101,18 +107,13 @@ obj.init = function () {
           !this.chorded && this.downTime !== null &&
           hs.timer.secondsSinceEpoch() - this.downTime < this.tapWindow
         ) {
-          // Snapshot modifiers at release: `flags` here reflects what is
-          // still held when Ctrl goes up. Capturing at Ctrl-down would
-          // miss modifiers pressed after Ctrl and keep modifiers that
-          // were already released.
-          const mods = flags.filter(m => MODS.has(m))
           if (this.doubleTapWindowIgnoreIds.has(focusedBundleID()) ||
               !(this.doubleTapWindow > 0)) {
             // Instant: listed app, or no positive window configured
             // (0 or less). No timer, escape sent synchronously.
-            hs.eventtap.keyStroke(mods, "escape")
+            hs.eventtap.keyStroke(this.passthru, "escape")
           } else {
-            this.pendingEscape = mods
+            this.pendingEscape = this.passthru
             this.doubleTapTimer?.stop()
             this.doubleTapTimer = hs.timer.doAfter(this.doubleTapWindow, () => {
               this.doubleTapTimer = null
@@ -170,6 +171,7 @@ obj.stop = function () {
   this.chorded = false
   this.downTime = null
   this.lastFlags = []
+  this.passthru = []
 }
 
 obj.shutdown = function () { this.stop() }

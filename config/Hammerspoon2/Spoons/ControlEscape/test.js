@@ -115,26 +115,28 @@ const plain = { mods: [], key: 'escape' };
   h.flags(['cmd']); h.advance(0.05); h.flags([]); h.advance(0.5);
   expectStrokes('2 cmd-before-ctrl', h, [{ mods: ['cmd'], key: 'escape' }]);
 }
-// 3. Cmd after Ctrl (regression: snapshot was taken at ctrl-down)
+// 3. Cmd after Ctrl: modifiers are snapshotted at ctrl-down, so a
+//    modifier added after ctrl is not carried (like other shortcuts).
 {
   const h = makeHarness(); h.load();
   h.flags(['ctrl']); h.advance(0.05); h.flags(['ctrl', 'cmd']); h.advance(0.1);
   h.flags(['cmd']); h.advance(0.05); h.flags([]); h.advance(0.5);
-  expectStrokes('3 cmd-after-ctrl', h, [{ mods: ['cmd'], key: 'escape' }]);
+  expectStrokes('3 cmd-after-ctrl (down snapshot)', h, [plain]);
 }
-// 4. Cmd released before Ctrl is released (regression: stale snapshot)
+// 4. Cmd present at ctrl-down but released before ctrl is released:
+//    still carried, because the snapshot was taken at ctrl-down.
 {
   const h = makeHarness(); h.load();
   h.flags(['cmd']); h.advance(0.05); h.flags(['cmd', 'ctrl']); h.advance(0.05);
   h.flags(['ctrl']); h.advance(0.1); h.flags([]); h.advance(0.5);
-  expectStrokes('4 cmd-released-before-ctrl', h, [plain]);
+  expectStrokes('4 cmd-released-before-ctrl (down snapshot)', h, [{ mods: ['cmd'], key: 'escape' }]);
 }
-// 5. Shift pressed after Ctrl, held at release
+// 5. Shift pressed after Ctrl: not carried (down snapshot).
 {
   const h = makeHarness(); h.load();
   h.flags(['ctrl']); h.advance(0.05); h.flags(['ctrl', 'shift']); h.advance(0.1);
   h.flags(['shift']); h.advance(0.05); h.flags([]); h.advance(0.5);
-  expectStrokes('5 shift-after-ctrl', h, [{ mods: ['shift'], key: 'escape' }]);
+  expectStrokes('5 shift-after-ctrl (down snapshot)', h, [plain]);
 }
 // 6. Chord: ctrl-R
 {

@@ -29,10 +29,11 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
   tap is harmless.
 - **Global escape delivery**: `hs.eventtap.keyStroke(mods, "escape")` with
   no app target. The escape event carries the held modifiers in its own
-  flags, so no synthetic modifier press is needed. `mods` are sampled
-  from the flags on the ctrl-*up* event — what is still held at release —
-  not at ctrl-down, so modifiers pressed after ctrl (⌃ then ⌘) and
-  modifiers released before ctrl are handled correctly.
+  flags, so no synthetic modifier press is needed. `mods` (`passthru`)
+  are snapshotted at ctrl-*down*, as other keyboard shortcuts do:
+  the combination is determined when ctrl is first pressed, so a
+  modifier added after ctrl is not carried and one present at
+  ctrl-down is carried even if released before ctrl.
 - **Reload lifecycle**: `init()` is idempotent while watchers are live;
   `stop()`/`shutdown()` clear `_initialized` and null the watchers, so a
   subsequent `hs.spoons.load()` (config reload) recreates them and
