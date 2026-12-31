@@ -1,0 +1,11 @@
+{
+  "tapWindow": 0.225,
+  "doubleTapWindow": 0.4,
+  "doubleTapWindowIgnoreIds": [
+    "com.apple.Terminal",
+    "com.mitchellh.ghostty",
+    "com.neovide.neovide",
+    "com.vscodium",
+    "md.obsidian"
+  ]
+}
