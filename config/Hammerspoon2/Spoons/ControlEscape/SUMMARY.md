@@ -5,8 +5,9 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
 
 ## Required behavior
 
-1. **Tap control** → send `escape`, with any other held modifiers carried
-   along (so ⌘⌃ sends command-escape, ⌥⌃ sends alt-escape).
+1. **Tap control** → send `escape`, with modifiers present when control
+   is pressed carried along (snapshot at ctrl-down; so ⌘⌃ sends
+   command-escape, ⌥⌃ sends alt-escape).
 2. **Control chords** (ctrl-R, ctrl-click) → normal control behavior;
    no escape is sent.
 3. **Control held alone** → nothing happens (no passthrough needed; control
@@ -48,10 +49,7 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
   second tap's escape too, so a double-tap sends nothing. Two separate taps
   (gap > window) each send an escape. If `doubleTapWindow` is ≤ 0, no timer
   is started and the escape is sent synchronously on ctrl-up.
-  The design is covered by the committed `test.js` harness
-  (`/opt/homebrew/bin/node test.js`): single/double/triple taps,
-  modified taps in both press orders, chords, holds, ignore-list
-  apps, reload/`stop()`→`start()`, and config fallbacks.
+  See **Testing** below for the `test.js` harness.
 - **Config file**: `config.json` (next to `init.js`) is read once at init
   via `hs.fs.read` + `JSON.parse` and cached; edits require a config
   reload. Parse errors are logged to the console. The structure is shallow:
@@ -86,6 +84,27 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
 - **Synchronous instant path**: when `doubleTapWindow` is ≤ 0 the escape is
   posted immediately on ctrl-up with no timer, rather than via a
   zero-delay timer.
+
+## Testing
+
+`test.js` is a Node regression harness — it is **not** loaded by
+Hammerspoon. It mocks `hs` (`eventtap`, `timer`, `fs`, `window`,
+`application`) and drives the real `init.js` through gesture sequences,
+printing PASS/FAIL per check and exiting non-zero on failure.
+
+```sh
+cd config/Hammerspoon2/Spoons/ControlEscape
+/opt/homebrew/bin/node test.js
+```
+
+It covers 25 checks: plain, modified (in both press orders, per the
+ctrl-down snapshot), chorded (key and mouse), and held taps; single,
+double, and triple taps against the double-tap window; ignore-list
+apps sending immediately; reload (`shutdown()` → `init()` → `start()`)
+and `stop()` → `start()`; double `init()`/`start()` idempotence;
+`doubleTapWindow: 0` immediacy; and config fallbacks (negative
+`tapWindow` clamp, invalid JSON, non-finite values, and
+`doubleTapWindowIgnoreIds` filtering).
 
 ## Files
 
