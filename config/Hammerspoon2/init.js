@@ -10,6 +10,7 @@
 // - https://www.hammerspoon.org/2/latest/js/getting-started.html
 // - https://www.hammerspoon.org/2/latest/js/migration-guide.html
 
+hs.ipc.start()
 hs.permissions.requestEventPosting()
 
 const ControlEscape = hs.spoons.load("ControlEscape")
