@@ -24,7 +24,7 @@ backup,restore,list,delete  Manage defaults backups. Required action.
                             settings key can be positional just like the
                             defaults command. It is only required when omitting
                             the domain.
--p,--path <path>            Defaults to ~/.config/backup/defaults.
+-p,--path <path>            Defaults to ~/.config/bdefaults.
 -h,--help                   Show help text.
 
 Full Disk Access required for the terminal to access preferences in containers.
@@ -223,7 +223,7 @@ function {
     "$( s.error Unknown arguments: $@ )"
   )
 
-  bdpath=${bdpath[-1]:-${XDG_CONFIG_HOME:-~/.config}/backup/defaults}
+  bdpath=${bdpath[-1]:-${XDG_CONFIG_HOME:-~/.config}/bdefaults}
   if [[ ! -d $bdpath ]]
   then
     case $op in

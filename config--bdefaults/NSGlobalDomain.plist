@@ -16,8 +16,6 @@
 	<string>0.475000 0.778793 1.000000 0.940000</string>
 	<key>AppleIconAppearanceTintColor</key>
 	<string>Other</string>
-	<key>AppleInterfaceStyleSwitchesAutomatically</key>
-	<true/>
 	<key>AppleMenuBarVisibleInFullscreen</key>
 	<true/>
 	<key>AppleReduceDesktopTinting</key>
@@ -114,7 +112,6 @@
 		<string>NSCloseAlwaysConfirmsChanges</string>
 		<string>NSTableViewDefaultSizeMode</string>
 		<string>AppleShowScrollBars</string>
-		<string>AppleInterfaceStyleSwitchesAutomatically</string>
 		<string>com.apple.sound.beep.feedback</string>
 		<string>AppleReduceDesktopTinting</string>
 		<string>NSQuotedKeystrokeBinding</string>
