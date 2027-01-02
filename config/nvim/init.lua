@@ -193,10 +193,6 @@ do
   -- [[ Basic Keymaps ]]
   --  See `:help vim.keymap.set()`
 
-  -- Clear highlights on search when pressing <Esc> in normal mode
-  --  See `:help hlsearch`
-  vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
-
   -- Diagnostic Config & Keymaps
   --  See `:help vim.diagnostic.Opts`
   vim.diagnostic.config {
@@ -252,16 +248,29 @@ do
   -- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
   -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
 
+  -- Clear multicursors (since we are using CTRL-L for window navigation)
+  -- and highlights on search when pressing <Esc> in normal mode
+  --  See `:help hlsearch` and `:help CTRL-L-default`
+  vim.keymap.set(
+    'n',
+    '<Esc>',
+    '<Cmd>nohlsearch'
+      .. '<Bar>diffupdate'
+      .. '<Bar>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)'
+      .. '<Bar>normal! <C-L><CR><Esc>',
+    { desc = 'Clear pending command, clear search highlighting, update diffs, remove multicursors, redraw screen' }
+  )
+
   -- [[ Basic Autocommands ]]
   --  See `:help lua-guide-autocommands`
 
   -- Highlight when yanking (copying) text
   --  Try it with `yap` in normal mode
-  --  See `:help vim.hl.on_yank()`
+  --  See `:help vim.hl.hl_op()`
   vim.api.nvim_create_autocmd('TextYankPost', {
     desc = 'Highlight when yanking (copying) text',
     group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
-    callback = function() vim.hl.on_yank() end,
+    callback = function() vim.hl.hl_op() end,
   })
 end
 
@@ -470,13 +479,17 @@ do
   --
   -- Examples:
   --  - va)  - [V]isually select [A]round [)]paren
-  --  - yiiq - [Y]ank [I]nside [I]+1 [Q]uote
+  --  - yiNq - [Y]ank [I]nside [N]ext [Q]uote
   --  - ci'  - [C]hange [I]nside [']quote
   require('mini.ai').setup {
-    -- NOTE: Avoid conflicts with the built-in incremental selection mappings on Neovim>=0.12 (see `:help treesitter-incremental-selection`)
+    -- NOTE: Avoids conflicts with Neovim built-in mappings (see `:help treesitter-incremental-selection`, `:help al` and `:help il`)
+    -- For a more ergonomic mini.ai experience, consider remapping the Neovim mappings instead (see
+    -- `:help MiniAi-default-an-in` and `:help MiniAi-default-al-il`)
     mappings = {
-      around_next = 'aa',
-      inside_next = 'ii',
+      around_next = 'aN',
+      inside_next = 'iN',
+      around_last = 'aL',
+      inside_last = 'iL',
     },
     n_lines = 500,
   }
