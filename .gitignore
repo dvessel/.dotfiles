@@ -10,8 +10,3 @@ config/vscodium/*
 !config/vscodium/settings.json
 !config/vscodium/snippets
 config/.zsh_sessions
-local/bin
-local/include
-local/lib
-local/share
-local/state
