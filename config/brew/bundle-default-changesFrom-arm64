@@ -43,8 +43,6 @@ brew "setweblocthumb"
 brew "shfmt"
 # Terminal UI for WireGuard and OpenVPN with live telemetry and leak guarding
 brew "vortix"
-# Layer providing Vulkan features when native support is unavailable
-brew "vulkan-extensionlayer"
 # Filesystem watcher, works anywhere, simple, efficient and friendly
 brew "watcher"
 # Feature-rich command-line audio/video downloader
