@@ -4,5 +4,7 @@
   if [[ -n $@ ]]
   then fargs+=( --query "$@" -1 )
   fi
-  cd "$( rgit-paths ~/Projects | sort | fzf $fargs )"
+  if local cddir="$( rgit-paths ~/Projects | sort | fzf $fargs )"
+  then cd $cddir; echo $_
+  fi
 #}
