@@ -2,7 +2,8 @@
 
 DOTFILES=${0:A:h}
 
-print $DOTFILES/
+print " -> softlinks"
+
 for d in $DOTFILES/*
 do
   dotfile=${d:t}
@@ -18,10 +19,12 @@ do
   elif [[ ${from:A} != ${dest:A} ]]
   then printf "Conflicting dotfile:\n %s -> %s\n" $from $dest >&2; exit 1
   fi
-  print -- "  ${from//$DOTFILES\/} -> ${dest//$HOME/~}"
+  print -- " ${from//$HOME/~} -> ${dest//$HOME/~}"
 done
 
-dot_keybindings=$DOTFILES/config/KeyBindings/DefaultKeyBinding.dict
+print "<-> hardlink"
+
+dot_keybindings=~/.config/KeyBindings/DefaultKeyBinding.dict
 lib_keybindings=~/Library/Keybindings/DefaultKeyBinding.dict
 if [[ ! -f $lib_keybindings ]]
 then
@@ -33,7 +36,7 @@ then
   print "Hard linking $lib_keybindings to dotfile. Review changes from git."
   ln -f $lib_keybindings $dot_keybindings
 fi
-print -- "  ${dot_keybindings//$DOTFILES\/} <-> ${lib_keybindings//$HOME/~}"
+print -- " ${dot_keybindings//$HOME/~} <-> ${lib_keybindings//$HOME/~}"
 
 case $( sysctl -n sysctl.proc_translated ) in
   0) __brew_path=/opt/homebrew/bin/brew ;;
@@ -46,16 +49,16 @@ then
   /bin/bash -c "$( curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh )"
   if [[ -f $__brew_path ]]
   then
-    source $DOTFILES/zshenv
-    source $DOTFILES/config/zshrc
-    source $DOTFILES/config/zlogin
+    source ~/.zshenv
+    source ~/.config/.zshrc
+    source ~/.config/.zlogin
 
     print "Ignore brew setup instructions. Shell integration has been preconfigured."
-    print "Installing brew bundle config/brew/basic-setup…"
-    if ! brew bundle --file $DOTFILES/config/brew/basic-setup
+    print "Installing: brew bundle --file ~/.config/brew/basic-setup"
+    if ! brew bundle --file ~/.config/brew/basic-setup
     then
       print "Failed baseline brew installs." >&2
-      print "brew bundle --file $DOTFILES/config/brew/basic-setup" >&2
+      print "brew bundle --file ~/.config/brew/basic-setup" >&2
       exit 1
     fi
   else
