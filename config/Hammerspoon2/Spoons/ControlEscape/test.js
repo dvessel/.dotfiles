@@ -222,23 +222,79 @@ function configCase(name, text, want) {
   const h = makeHarness(); h.setConfig(text);
   const obj = h.load({ start: false });
   const got = { tapWindow: obj.tapWindow, doubleTapWindow: obj.doubleTapWindow,
-    ignoreIds: [...obj.doubleTapWindowIgnoreIds] };
+    ignoreIds: [...obj.doubleTapWindowIgnoreIds], noEscapeIds: [...obj.noEscapeIds] };
   check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
 }
 configCase('17a negative tapWindow clamped to 0', '{"tapWindow": -1, "doubleTapWindow": -5}',
-  { tapWindow: 0, doubleTapWindow: -5, ignoreIds: [] });
+  { tapWindow: 0, doubleTapWindow: -5, ignoreIds: [], noEscapeIds: [] });
 configCase('17b invalid JSON falls back to defaults', '{oops',
-  { tapWindow: 0.225, doubleTapWindow: 0, ignoreIds: [] });
+  { tapWindow: 0.225, doubleTapWindow: 0, ignoreIds: [], noEscapeIds: [] });
 configCase('17c non-finite tapWindow falls back', '{"tapWindow": 1e400}',
-  { tapWindow: 0.225, doubleTapWindow: 0, ignoreIds: [] });
+  { tapWindow: 0.225, doubleTapWindow: 0, ignoreIds: [], noEscapeIds: [] });
 configCase('17d ignoreIds filtered/deduped',
   '{"doubleTapWindowIgnoreIds": [" com.apple.Terminal ", "", 42, null, "com.apple.Terminal"]}',
-  { tapWindow: 0.225, doubleTapWindow: 0, ignoreIds: ['com.apple.Terminal'] });
+  { tapWindow: 0.225, doubleTapWindow: 0, ignoreIds: ['com.apple.Terminal'], noEscapeIds: [] });
+configCase('17e noEscapeIds filtered/deduped',
+  '{"noEscapeIds": [" com.example.noescape ", "", 42, null, "com.example.noescape"]}',
+  { tapWindow: 0.225, doubleTapWindow: 0, ignoreIds: [], noEscapeIds: ['com.example.noescape'] });
+configCase('17f non-array noEscapeIds falls back to empty',
+  '{"noEscapeIds": "com.example.noescape"}',
+  { tapWindow: 0.225, doubleTapWindow: 0, ignoreIds: [], noEscapeIds: [] });
 // 18. doubleTapWindow <= 0 sends immediately
 {
   const h = makeHarness(); h.setConfig('{"tapWindow": 0.225, "doubleTapWindow": 0}'); h.load();
   h.tapCtrl(0.1);
   expectStrokes('18 doubleTapWindow 0 is immediate', h, [plain]);
+}
+// 19. noEscapeIds app: no escape, immediate or deferred
+{
+  const h = makeHarness();
+  h.setConfig('{"tapWindow": 0.225, "doubleTapWindow": 0.4, "noEscapeIds": ["com.example.noescape"]}');
+  h.setApp('com.example.noescape'); h.load();
+  h.tapCtrl(0.1);
+  check('19a noEscape tap: nothing immediately', h.strokes().length === 0);
+  h.advance(0.5);
+  expectStrokes('19b noEscape tap: nothing after doubleTapWindow', h, []);
+}
+// 20. noEscapeIds takes precedence over doubleTapWindowIgnoreIds and
+//     doubleTapWindow <= 0 (both would otherwise send immediately).
+{
+  const h = makeHarness();
+  h.setConfig('{"tapWindow": 0.225, "doubleTapWindow": 0, "doubleTapWindowIgnoreIds": ["com.example.noescape"], "noEscapeIds": ["com.example.noescape"]}');
+  h.setApp('com.example.noescape'); h.load();
+  h.tapCtrl(0.1);
+  expectStrokes('20 noEscape overrides ignore-list + doubleTapWindow 0', h, []);
+}
+// 21. noEscapeIds leaves other apps alone
+{
+  const h = makeHarness();
+  h.setConfig('{"tapWindow": 0.225, "doubleTapWindow": 0.4, "noEscapeIds": ["com.example.noescape"]}');
+  h.setApp('com.example.noescape'); h.load();
+  h.tapCtrl(0.1); h.advance(0.5);
+  expectStrokes('21a noEscape app sends nothing', h, []);
+  h.setApp('com.example.app'); h.tapCtrl(0.1); h.advance(0.5);
+  expectStrokes('21b other app still sends escape', h, [plain]);
+}
+// 22. The app focused at ctrl-up governs (same as doubleTapWindowIgnoreIds).
+{
+  const h = makeHarness();
+  h.setConfig('{"tapWindow": 0.225, "doubleTapWindow": 0.4, "noEscapeIds": ["com.example.noescape"]}');
+  h.load(); // default app: com.example.app
+  h.flags(['ctrl']); h.advance(0.05); h.setApp('com.example.noescape'); h.flags([]); h.advance(0.5);
+  expectStrokes('22 switch to noEscape app before ctrl-up', h, []);
+  h.setApp('com.example.noescape'); h.flags(['ctrl']); h.advance(0.05);
+  h.setApp('com.example.app'); h.flags([]); h.advance(0.5);
+  expectStrokes('22b switch away before ctrl-up sends escape', h, [plain]);
+}
+// 23. Second tap in a noEscape app cancels the first tap's pending escape
+//     and sends nothing itself.
+{
+  const h = makeHarness();
+  h.setConfig('{"tapWindow": 0.225, "doubleTapWindow": 0.4, "noEscapeIds": ["com.example.noescape"]}');
+  h.load();
+  h.tapCtrl(0.1); h.advance(0.15); // first tap parks a pending escape
+  h.setApp('com.example.noescape'); h.tapCtrl(0.1); h.advance(0.5);
+  expectStrokes('23 second tap in noEscape app', h, []);
 }
 
 console.log(failures ? `\n${failures} failure(s)` : '\nAll tests passed');

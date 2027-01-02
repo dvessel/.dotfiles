@@ -7,5 +7,6 @@
     "com.neovide.neovide",
     "com.vscodium",
     "md.obsidian"
-  ]
+  ],
+  "noEscapeIds": []
 }

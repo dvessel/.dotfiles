@@ -2,5 +2,5 @@
     "name": "ControlEscape",
     "author": "Joon <126473+dvessel@users.noreply.github.com>",
     "version": "2.0.0",
-    "description": "Tap control sends escape (carrying held modifiers); control chords like ctrl-R still work. Double-tapping sends no escape within the configurable window, keeping LaunchBar Instant Send reliable; listed bundle IDs skip the window."
+    "description": "Tap control sends escape (carrying held modifiers); control chords like ctrl-R still work. Double-tapping sends no escape within the configurable window, keeping LaunchBar Instant Send reliable."
 }

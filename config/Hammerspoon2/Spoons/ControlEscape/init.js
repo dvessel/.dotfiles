@@ -1,7 +1,8 @@
 // ControlEscape — tap control sends escape; hold control for normal chords.
 // Double-tapping control sends nothing within doubleTapWindow (default 0),
 // keeping LaunchBar Instant Send reliable. config.json overrides the
-// defaults; bundle IDs in doubleTapWindowIgnoreIds skip the window.
+// defaults; bundle IDs in doubleTapWindowIgnoreIds skip the window, and
+// bundle IDs in noEscapeIds never emit escape at all.
 
 const obj = {}
 
@@ -22,16 +23,21 @@ function loadConfig() {
 
   const num = (value, fallback) =>
     typeof value === "number" && Number.isFinite(value) ? value : fallback
+  const idSet = value => new Set(
+    (Array.isArray(value) ? value : [])
+      .filter(id => typeof id === "string" && id.trim())
+      .map(id => id.trim())
+  )
 
   return {
     // A negative tapWindow would never match; clamp to 0 (disabled).
     tapWindow: Math.max(0, num(cfg.tapWindow, TAP_WINDOW_DEFAULT)),
     doubleTapWindow: num(cfg.doubleTapWindow, DOUBLE_TAP_WINDOW_DEFAULT),
-    doubleTapWindowIgnoreIds: new Set(
-      (Array.isArray(cfg.doubleTapWindowIgnoreIds) ? cfg.doubleTapWindowIgnoreIds : [])
-        .filter(id => typeof id === "string" && id.trim())
-        .map(id => id.trim())
-    ),
+    doubleTapWindowIgnoreIds: idSet(cfg.doubleTapWindowIgnoreIds),
+    // Apps in noEscapeIds never emit escape: no immediate or deferred
+    // keystroke is sent for a tap in them. Takes precedence over
+    // doubleTapWindowIgnoreIds and doubleTapWindow <= 0.
+    noEscapeIds: idSet(cfg.noEscapeIds),
   }
 }
 
@@ -77,9 +83,11 @@ obj.init = function () {
         this.passthru = flags.filter(m => MODS.has(m)) // snapshot at ctrl-down
         this.chorded = false
       } else { // ctrl up
+        const bundleID = focusedBundleID()
         if (!this.secondTap && !this.chorded && this.downTime !== null &&
-            hs.timer.secondsSinceEpoch() - this.downTime < this.tapWindow) {
-          if (this.doubleTapWindowIgnoreIds.has(focusedBundleID()) ||
+            hs.timer.secondsSinceEpoch() - this.downTime < this.tapWindow &&
+            !this.noEscapeIds.has(bundleID)) {
+          if (this.doubleTapWindowIgnoreIds.has(bundleID) ||
               this.doubleTapWindow <= 0) {
             hs.eventtap.keyStroke(this.passthru, "escape")
           } else {

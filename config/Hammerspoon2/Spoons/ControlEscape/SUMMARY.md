@@ -1,7 +1,8 @@
 # ControlEscape — Hammerspoon 2 Port: Summary
 
 Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
-(JavaScript), with a configurable double-tap window and per-app exceptions.
+(JavaScript), with a configurable double-tap window, per-app exceptions,
+and per-app no-escape lists.
 
 ## Required behavior
 
@@ -19,6 +20,11 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
 5. **No app targeting** → the escape is posted globally (no app target), so
    the OS routes it to whatever window actually has focus, even when that
    window is owned by a background app (e.g. a scratch terminal).
+6. **No-escape apps** → a tap in a bundle ID listed in `noEscapeIds` never
+   emits escape: neither immediately on release nor deferred via the
+   double-tap timer. The app is judged by focus at ctrl-up (as with
+   `doubleTapWindowIgnoreIds`), and the list takes precedence over both
+   `doubleTapWindowIgnoreIds` and `doubleTapWindow <= 0`.
 
 ## Current design
 
@@ -66,6 +72,10 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
     exceptions. Non-string/blank entries are filtered out. Current
     entries: `com.apple.Terminal`, `com.mitchellh.ghostty`,
     `com.neovide.neovide`, `com.vscodium`, `md.obsidian`.
+  - `noEscapeIds` — bundle IDs that never emit escape for a control tap
+    (see Required behavior 6). Empty/missing means no apps are excluded.
+    Non-string/blank entries are filtered out, as with
+    `doubleTapWindowIgnoreIds`. Current entries: none (`[]`).
 
   Note: JSON has no comments, so this section serves as the config
   documentation.
@@ -79,7 +89,8 @@ Port of Jason Rudolph's ControlEscape.spoon (v1, Lua) to Hammerspoon 2
   via `config.json` instead of hardcoded constants, with defaults in
   `init.js`.
 - **Per-app exceptions**: `doubleTapWindowIgnoreIds` lets listed bundle IDs
-  skip the double-tap window entirely (their taps send escape immediately);
+  skip the double-tap window entirely (their taps send escape immediately),
+  and `noEscapeIds` lets listed bundle IDs never emit escape at all;
   v1 had no app targeting.
 - **Synchronous instant path**: when `doubleTapWindow` is ≤ 0 the escape is
   posted immediately on ctrl-up with no timer, rather than via a
@@ -97,20 +108,22 @@ cd config/Hammerspoon2/Spoons/ControlEscape
 /opt/homebrew/bin/node test.js
 ```
 
-It covers 25 checks: plain, modified (in both press orders, per the
+It covers 35 checks: plain, modified (in both press orders, per the
 ctrl-down snapshot), chorded (key and mouse), and held taps; single,
 double, and triple taps against the double-tap window; ignore-list
-apps sending immediately; reload (`shutdown()` → `init()` → `start()`)
-and `stop()` → `start()`; double `init()`/`start()` idempotence;
-`doubleTapWindow: 0` immediacy; and config fallbacks (negative
-`tapWindow` clamp, invalid JSON, non-finite values, and
-`doubleTapWindowIgnoreIds` filtering).
+apps sending immediately; `noEscapeIds` apps never emitting escape
+(including precedence over the ignore-list / `doubleTapWindow: 0`,
+focus-at-ctrl-up, and cancellation of a pending escape); reload
+(`shutdown()` → `init()` → `start()`) and `stop()` → `start()`; double
+`init()`/`start()` idempotence; `doubleTapWindow: 0` immediacy; and
+config fallbacks (negative `tapWindow` clamp, invalid JSON, non-finite
+values, and `doubleTapWindowIgnoreIds` / `noEscapeIds` filtering).
 
 ## Files
 
 - `init.js` — the spoon.
 - `config.json` — config keys: `tapWindow`, `doubleTapWindow`,
-  `doubleTapWindowIgnoreIds` (see above).
+  `doubleTapWindowIgnoreIds`, `noEscapeIds` (see above).
 - `spoon.json` — metadata.
 - `test.js` — Node regression harness mocking `hs`; run with
   `/opt/homebrew/bin/node test.js` from this directory.
