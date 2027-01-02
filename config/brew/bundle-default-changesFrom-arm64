@@ -17,6 +17,8 @@ brew "grex"
 brew "hf"
 # Compiler for SIMD programming on the CPU
 brew "ispc"
+# Duplicate file finder and an enhanced fork of 'fdupes'
+brew "jdupes"
 # Library for querying compressed XML metadata
 brew "libxmlb"
 # Curses-based tool for viewing and analyzing log files
@@ -43,6 +45,8 @@ brew "setweblocthumb"
 brew "shfmt"
 # Terminal UI for WireGuard and OpenVPN with live telemetry and leak guarding
 brew "vortix"
+# Convert raster images to vector graphics
+brew "vtracer-cli"
 # Filesystem watcher, works anywhere, simple, efficient and friendly
 brew "watcher"
 # Feature-rich command-line audio/video downloader
